@@ -146,40 +146,72 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Contact Form Handling
+    // --- EmailJS Initialization ---
+    // User needs to get this from: https://dashboard.emailjs.com/admin/account
+    (function () {
+        emailjs.init("sz1a3Sd4LnQaK8jEK"); // Placeholder: Replace with your Public Key
+    })();
+
+    // --- Contact Form Handling (Secure & Robust) ---
     const contactForm = document.getElementById('contact-form');
+    let lastSubmitTime = 0;
+
     if (contactForm) {
         contactForm.addEventListener('submit', async function (e) {
             e.preventDefault();
+
             const btn = this.querySelector('.btn-submit');
             const originalText = btn.textContent;
+            const now = Date.now();
 
+            // 1. Bot Protection: Honeypot Check
+            const hpField = this.querySelector('input[name="b_phone"]').value;
+            if (hpField) {
+                console.warn("Bot detected via Honeypot.");
+                return; // Silent fail for bots
+            }
+
+            // 2. Security: Client-side Rate Limiting (60 seconds)
+            if (now - lastSubmitTime < 60000) {
+                const timeLeft = Math.ceil((60000 - (now - lastSubmitTime)) / 1000);
+                btn.textContent = `Wait ${timeLeft}s ⏳`;
+                btn.style.background = '#f59e0b';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '';
+                }, 2000);
+                return;
+            }
+
+            // 3. UI Feedback
             btn.textContent = 'Sending...';
             btn.disabled = true;
 
-            const formData = new FormData(this);
-
             try {
-                const response = await fetch(this.action, {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        'Accept': 'application/json'
-                    }
-                });
+                // 4. Send Email via EmailJS
+                // Parameters: Service_ID, Template_ID, Form_Element
+                // Template should use: {{user_name}}, {{user_email}}, {{message}}
+                const result = await emailjs.sendForm(
+                    'service_33dl1l7', // Replace with your Service ID
+                    'template_tw5uctg', // Replace with your Template ID
+                    this
+                );
 
-                if (response.ok) {
+                if (result.status === 200) {
+                    lastSubmitTime = Date.now();
                     btn.textContent = 'Message Sent! ✨';
                     btn.style.background = '#10b981';
                     contactForm.reset();
                 } else {
-                    btn.textContent = 'Error! ❌';
-                    btn.style.background = '#ef4444';
+                    throw new Error('EmailJS Error');
                 }
             } catch (error) {
-                btn.textContent = 'Error! ❌';
+                console.error("Submission failed:", error);
+                btn.textContent = 'Retry Later ❌';
                 btn.style.background = '#ef4444';
             }
 
+            // Reset button after 3 seconds
             setTimeout(() => {
                 btn.textContent = originalText;
                 btn.style.background = '';

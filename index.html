@@ -17,6 +17,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 </head>
 
 <body>
@@ -319,14 +321,21 @@
                             </div>
                         </div>
                     </div>
-                    <form id="contact-form" class="contact-form" action="https://formspree.io/f/mlddezqj" method="POST">
+                    <!-- Contact Form -->
+                    <form id="contact-form" class="contact-form">
+                        <!-- Honeypot Field (Hidden from humans) -->
+                        <div class="field-hp" style="display:none !important;">
+                            <label>Do not fill this if you are human</label>
+                            <input type="text" name="b_phone" tabindex="-1" autocomplete="off">
+                        </div>
+
                         <div class="form-group">
                             <label for="name">Your Name</label>
-                            <input type="text" id="name" name="name" placeholder="John Doe" required>
+                            <input type="text" id="name" name="user_name" placeholder="John Doe" required>
                         </div>
                         <div class="form-group">
                             <label for="email">Your Email</label>
-                            <input type="email" id="email" name="email" placeholder="john@example.com" required>
+                            <input type="email" id="email" name="user_email" placeholder="john@example.com" required>
                         </div>
                         <div class="form-group">
                             <label for="message">Your Message</label>
